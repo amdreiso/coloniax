@@ -1,5 +1,4 @@
 function world_particle_init(){
-	
 	// Particles
 	// Particle system
 	ps = part_system_create();
@@ -28,7 +27,7 @@ function world_particle_init(){
 	part_type_alpha2(particleFire, 1, 0);
 	part_type_size(particleFire, 0.8, 1.5, 0.025, 0);
 	part_type_direction(particleFire, -180, 180, 0, 0);
-	part_type_orientation(particleFire, -180, 180, 0, 0, true);
+	//part_type_orientation(particleFire, -180, 180, 0, 0, true);w
 	part_type_life(particleFire, 4 * 60, 8 * 60);
 
 	particleSplash = part_type_create();

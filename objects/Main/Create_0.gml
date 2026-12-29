@@ -43,7 +43,7 @@ G Manifest;
 Manifest = {
 	name	: "Coloniax",
 	version	: "1.2",
-	build	: "INDEV",
+	build	: "INDEV LIVING ROOM TEST",
 	author	: "Andrei Scatolin (c) lowqualitypictures",
 }
 
@@ -133,3 +133,4 @@ audio_group_load(audiogroup_music);
 showSavingIcon = 0;
 
 print(working_directory);
+

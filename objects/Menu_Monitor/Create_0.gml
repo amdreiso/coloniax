@@ -40,13 +40,38 @@ buttons.Push(new v_Button("Close", function(){
 main = new v_Panel(,,defaultStyle);
 itemCount = 0;
 
+parseValue = function(value) {
+	if (is_bool(value)) {
+		value = bool_string(value);
+	}
+	if (is_struct(value)) { 
+		value = "{ ... }";
+	}
+	return value;
+}
+
 monitor = function(key) {
 	var panel = new v_Panel(,,struct_merge({}, defaultStyle, {
 		direction: eNodeDirection.ROW,
 	}));
 
+	var val = struct_get(instance, key);
+	var c = #cccccc;
+
+	if (is_bool(val)) {
+		if (val) c = #5555ff else c = #ff5555;
+	}
+
+	if (is_method(val)) { c = #44bb66; }
+	if (is_struct(val)) { c = #cccc11; }
+	if (is_numeric(val)) { c = #ff8888; }
+
+	val = parseValue(val);
+
 	var title = new v_Text(key);
-	var value = new v_Text(struct_get(instance, key) ?? "???");
+	var value = new v_Text(val ?? "???", {
+		color: c,
+	});
 
 	panel.Push(title);
 	panel.Push(new v_Text(" : "));

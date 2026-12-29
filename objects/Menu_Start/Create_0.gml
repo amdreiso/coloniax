@@ -179,7 +179,11 @@ multiplayer.Push(v_Separator());
 #endregion
 
 // Settings
-var stt = settings_create_menu(self, WIDTH / 2, HEIGHT / 2, new v_Text(" "), defaultStyle);
+var stt = settings_create_menu(
+	self, WIDTH / 2, HEIGHT / 2, 
+	new v_Text(string_repeat("=", 30), {color: c_gray}), 
+	defaultStyle
+);
 
 settings = stt.settings;
 audioSettings = stt.audioSettings;

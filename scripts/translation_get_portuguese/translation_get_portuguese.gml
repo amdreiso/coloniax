@@ -48,5 +48,6 @@ item_improved_gyro = giroscópio aprimorado
 item_basic_propeller = propulsor básico
 item_improved_propeller = propulsor aprimorado
 item_basic_projectile = projétil básico
+player_menu = menu do jogador
 ";
 }

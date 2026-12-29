@@ -28,6 +28,7 @@ focusCheck = function() {
 		var inst = instance_nearest(x, y, Prop);
 		if (distance_to_object(inst) < reach) {
 			focus = inst;
+		//	focus.showMarker = true;
 		}
 	}
 	
@@ -146,7 +147,7 @@ handleGun = function(item) {
 	var c = item.components;
 	var auto = (c.automatic) ? mouse_check_button(mb_left) : mouse_check_button_pressed(mb_left);
 	var shooting = (auto);
-	var canShoot = (!gunCooldown && controlling && !Paused);
+	var canShoot = (!gunCooldown && controlling && !Paused && !instance_exists(Menu));
 
 	gunCooldown = max(0, gunCooldown - 1);
 	gunRecoil = lerp(gunRecoil, 0, 0.2);
@@ -185,6 +186,20 @@ inPoison = false;
 placeDirection = 1;
 swing = false;
 
+drawGhostProp = function(pos, item, color) {
+	if (!canMove) return;
+	
+	var propx = planet.x + pos.x;
+	var propy = planet.y + pos.y;
+	var propspr = item.components.sprite;
+			
+	draw_sprite_ext(
+		propspr, 0, 
+		planet.x + pos.x, planet.y + pos.y, 
+		placeDirection, 1, 0, color, 0.25
+	);
+}
+
 handlePlacingProps = function(item) {
 	if (Paused) return;
 	if (item.components.type != eItemType.PROP) return;
@@ -213,15 +228,7 @@ handlePlacingProps = function(item) {
 		placeDirection *= -1; 
 	}
 
-	var propx = planet.x + pos.x;
-	var propy = planet.y + pos.y;
-	var propspr = item.components.sprite;
-			
-	draw_sprite_ext(
-		propspr, 0, 
-		planet.x + pos.x, planet.y + pos.y, 
-		placeDirection, 1, 0, color, 0.25
-	);
+	drawGhostProp(pos, item, color);
 			
 	if (mouse_check_button_pressed(mb_right)) {
 		if (t != undefined && t.canPlaceProps) {
@@ -317,7 +324,7 @@ draw = function() {
 
 	var currentItem = -1;
 	var hand = inventory_get(inventory, slotIndex);
-	if (hand.itemID != -1) {
+	if (hand) {
 		currentItem = ITEM.Get(hand.itemID);
 	}
 
@@ -415,7 +422,7 @@ draw = function() {
 }
 
 // Inventory
-inventory = inventory_create(20);
+inventory = inventory_create(30);
 inventory_add(inventory, eItemID.BASIC_PICKAXE, 1);
 inventory_add(inventory, eItemID.BASIC_SOLAR_PANEL, 99);
 inventory_add(inventory, eItemID.BASIC_MINING_DRILL, 99);
@@ -424,6 +431,7 @@ inventory_add(inventory, eItemID.STEEL, 99);
 inventory_add(inventory, eItemID.URANIUM, 99);
 inventory_add(inventory, eItemID.PISTOL, 1);
 inventory_add(inventory, eItemID.LMG, 1);
+inventory_add(inventory, eItemID.RESEARCH_FACILITY, 99);
 
 slotIndex = 0;
 slotSet = function(index){
@@ -448,9 +456,6 @@ Input.Bind.Set(ord("0"), , , function(){slotSet(9)});
 
 // Health
 hp = new Stat(100);
-
-
-
 
 // Draw hotbar
 drawHotbar = function() {
@@ -506,6 +511,16 @@ drawHotbar = function() {
 		cx - (size/2) - hbSpacing, top - (size/2) + hbSpacing, 
 		hbAmt, c_black, hbColorMin, hbColorMax, 0, true, true
 	);
+}
+
+openMenu = function() {
+	if (!controlling || Paused) return;
+
+	if (!instance_exists(Menu_Player)) {
+		spawn(200, 200, 0, Menu_Player);
+	} else {
+		instance_destroy(Menu_Player);
+	}
 }
 
 GUI.Register(drawHotbar);

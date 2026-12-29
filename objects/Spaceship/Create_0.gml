@@ -28,8 +28,8 @@ visionDistance = 512;
 
 // Modules
 modules = {
-	turret:	eItemID.BASIC_TURRET,
-	gyro: eItemID.IMPROVED_GYRO,
+	turret:	eItemID.DOUBLE_BARREL_TURRET,
+	gyro: eItemID.BASIC_GYRO,
 	propeller: eItemID.IMPROVED_PROPELLER,
 };
 
@@ -185,13 +185,13 @@ propellerSound = -1;
 
 pilot = function() {
 	if (!canMove) return;
-
-	if (keyboard_check(ord("W"))) {
+	
+	if (Input.map.up) {
 		spd = min(maxSpeed, spd + acceleration);
-		var offset = 15;
-		createJetParticles(0, 0, 16);
 		
 		var gain = SOUND.GetRelativeGain(1) * Settings.audio.sfx * Settings.audio.volume;
+		
+		createJetParticles(0, 0, 10);
 		
 		if (propellerSound == -1 || !audio_is_playing(snd_propeller_0)) {
 			propellerSound = SOUND.Play(eSoundType.SFX, snd_propeller_0, false, gain, 1);
@@ -214,8 +214,8 @@ pilot = function() {
 steer = function() {
 	if (!controlling) return;
 
-	var left  = keyboard_check(ord("A"));
-	var right = keyboard_check(ord("D"));
+	var left  = Input.map.left;
+	var right = Input.map.right;
 	
 	var speedFactor = (spd / maxSpeed);
 	var turnSpeedModifier = 1;
@@ -282,7 +282,6 @@ checkPlanetCollision = function() {
 	var ry = p.radius / 2;
 
 	onPlanet = ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1);
-	
 }
 
 // Draw
@@ -321,7 +320,7 @@ drawSpaceship = function(spr, x, y, scale, angle, color, alpha, offsetFactor = 1
 	
 		draw_surface_ext(shadowSurface, x - 32, y - 32 + 4, 1, 1, 0, c_white, 0.33);
 	}
-	
+
 	draw_sprite_stacked(ts, x, ty, o, s, s, turretAngle, color, alpha);
 	draw_sprite_stacked(spr, x, y, o * offsetFactor, s, s, angle, color, alpha);
 	
@@ -363,23 +362,17 @@ inventory_add(inventory, eItemID.STEEL, 10);
 
 // Spaceship Menu
 menuOpen = false;
-
-Input.Bind.Set(ord("E"), {}, , function(){
-	if (!controlling && !Paused) return;
+openMenu = function() {
+	if (!controlling || Paused) return;
 	
 	if (!instance_exists(Menu_Spaceship)){
 		instance_create_depth(200, 200, 0, Menu_Spaceship);
 	} else {
 		instance_destroy(Menu_Spaceship);
 	}
-});
+}
 
 GUI.Register(function(){
 	MINIMAP.Draw();
 });
-
-//var keys = struct_get_names(self);
-//for (var i = 0; i < array_length(keys); i++) {
-//	CHAT.SendTime($"{keys[i]} : {struct_get(self, keys[i])}");
-//}
 

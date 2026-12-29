@@ -25,6 +25,16 @@ function fovy(){
 	}
 }
 
+function color_trajectory(t, colors) {
+	var segments = array_length(colors) - 1;
+	var pos = clamp(t, 0, 1) * segments;
+
+	var index = min(floor(pos), segments - 1);
+	var fraction = pos - index;
+
+	return merge_color(colors[index], colors[index + 1], fraction);
+}
+
 function xml_parse(str) {
 	var root = { name: "root", children: [], text: "" };
 	var stack = [root];

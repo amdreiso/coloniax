@@ -43,6 +43,11 @@ hit = function() {
 	}
 }
 
+showMarker = false;
+drawMarker = function() {
+	draw_boundaries(1);
+}
+
 drawHealth = function() {
 	if (!displayHealth) return;
 	
@@ -52,6 +57,11 @@ drawHealth = function() {
 	
 	draw_healthbar(x - ww, y - hh, x + ww, y + hh, part, c_black, c_red, c_white, 0, true, true);
 }
+
+left = 0;
+right = 0;
+top = 0;
+bottom = 0;
 
 DRAW_index = id;
 DRAW.Register(drawHealth, DRAW_index);

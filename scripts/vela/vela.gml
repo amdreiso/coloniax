@@ -102,6 +102,7 @@ function v_GetDefaultStyle() {
 		buttonHoverColor: c_white,
 		buttonClickColor: c_black,
 		buttonSound: -1,
+		buttonHoldable: false,
 		
 		draggable: false,
 		width: 0,
@@ -728,6 +729,7 @@ function v_Panel(x=0, y=0, styleComponents={}) constructor {
 				case eNodeType.BUTTON: {
 					
 					var bc = node.style.backgroundColor;
+					var holdable = node.style.buttonHoldable;
 					
 					if (bc != TRANSPARENT) {
 						draw_rectangle_color(xx, yy, xx + node.width - 1, yy + node.height - 1, bc, bc, bc, bc, false);
@@ -762,7 +764,7 @@ function v_Panel(x=0, y=0, styleComponents={}) constructor {
 						draw_rectangle_color(xx, yy, xx + node.width - 1, yy + node.height - 1, bhc, bhc, bhc, bhc, false);
 						draw_set_alpha(1);
 						
-						if (mouse_check_button(mb_left) && node.canHold) {
+						if (mouse_check_button(mb_left) && holdable) {
 							node.tick += 1;
 							if (node.tick >= BUTTON_HOLD_MS) {
 								node.held = true;
@@ -781,7 +783,8 @@ function v_Panel(x=0, y=0, styleComponents={}) constructor {
 								CursorBusy = false;
 								
 								var snd = node.style.buttonSound;
-								if (snd != -1 && !audio_is_playing(snd)) {
+								if (snd != -1) {
+									audio_stop_sound(snd);
 									SOUND.Play(eSoundType.UI, snd, false, 1, 1);
 								}
 								
@@ -1212,7 +1215,6 @@ function v_Text(text, styleComponents={}) : v_Node() constructor {
 function v_Button(textOrSprite, func=function(){}, styleComponents={}) : v_Node() constructor {
 	self.type = eNodeType.BUTTON;
 	self.callback.Register(func);
-	self.canHold = true;
 	
 	if (is_string(textOrSprite)) {
 		self.text = textOrSprite;

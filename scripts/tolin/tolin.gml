@@ -1,8 +1,7 @@
-
 function tolin_init(){
 }
 
-enum eOperation {
+enum TOLIN_Operation {
 	PUSH,
 	POP,
 	ADD,
@@ -26,7 +25,7 @@ enum eOperation {
 	JUMP,
 }
 
-enum eToken {
+enum TOLIN_Token {
 	NUMBER,
 	IDENTIFIER,
 	STRING,
@@ -46,55 +45,57 @@ enum eToken {
 	OR,
 	DOT, 
 	COMMA,
+	LABEL,
 }
 
 function tolin_get_operation_name(type) {
 	switch (type) {
-		case eOperation.PUSH:			return "PUSH";
-		case eOperation.POP:			return "POP";
-		case eOperation.ADD:			return "ADD";
-		case eOperation.SUB:			return "SUB";
-		case eOperation.MUL:			return "MUL";
-		case eOperation.DIV:			return "DIV";
-		case eOperation.LT:				return "LT";
-		case eOperation.LE:				return "LE";
-		case eOperation.GT:				return "GT";
-		case eOperation.GE:				return "GE";
-		case eOperation.AND:			return "AND";
-		case eOperation.OR:				return "OR";
-		case eOperation.NOT:			return "NOT";
-		case eOperation.STORE:			return "STORE";
-		case eOperation.LOAD:			return "LOAD";
-		case eOperation.NEG:			return "NEG";
-		case eOperation.CALL:			return "CALL";
-		case eOperation.GET_MEMBER:		return "GET_MEMBER";
-		case eOperation.SET_MEMBER:		return "SET_MEMBER";
-		case eOperation.CALL_MEMBER:	return "CALL_MEMBER";
-		case eOperation.JUMP:			return "JUMP";
+		case TOLIN_Operation.PUSH:			return "PUSH";
+		case TOLIN_Operation.POP:			return "POP";
+		case TOLIN_Operation.ADD:			return "ADD";
+		case TOLIN_Operation.SUB:			return "SUB";
+		case TOLIN_Operation.MUL:			return "MUL";
+		case TOLIN_Operation.DIV:			return "DIV";
+		case TOLIN_Operation.LT:			return "LT";
+		case TOLIN_Operation.LE:			return "LE";
+		case TOLIN_Operation.GT:			return "GT";
+		case TOLIN_Operation.GE:			return "GE";
+		case TOLIN_Operation.AND:			return "AND";
+		case TOLIN_Operation.OR:			return "OR";
+		case TOLIN_Operation.NOT:			return "NOT";
+		case TOLIN_Operation.STORE:			return "STORE";
+		case TOLIN_Operation.LOAD:			return "LOAD";
+		case TOLIN_Operation.NEG:			return "NEG";
+		case TOLIN_Operation.CALL:			return "CALL";
+		case TOLIN_Operation.GET_MEMBER:	return "GET_MEMBER";
+		case TOLIN_Operation.SET_MEMBER:	return "SET_MEMBER";
+		case TOLIN_Operation.CALL_MEMBER:	return "CALL_MEMBER";
+		case TOLIN_Operation.JUMP:			return "JUMP";
 	}
 }
 
 function tolin_get_token_name(type) {
 	switch (type) {
-		case eToken.NUMBER: 	return "NUMBER";
-		case eToken.IDENTIFIER: return "IDENTIFIER";
-		case eToken.STRING: 	return "STRING";
-		case eToken.OPEN_PAR:	return "OPEN_PAR";
-		case eToken.CLOSE_PAR: 	return "CLOSE_PAR";
-		case eToken.ASSIGN: 	return "ASSIGN";
-		case eToken.LE: 		return "LE";
-		case eToken.LT: 		return "LT";
-		case eToken.GE: 		return "GE";
-		case eToken.GT: 		return "GT";
-		case eToken.PLUS: 		return "PLUS";
-		case eToken.MINUS: 		return "MINUS";
-		case eToken.DIV: 		return "DIV";
-		case eToken.MUL: 		return "MUL";
-		case eToken.AND: 		return "AND";
-		case eToken.NOT: 		return "NOT";
-		case eToken.OR: 		return "OR";
-		case eToken.DOT: 		return "DOT";
-		case eToken.COMMA: 		return "COMMA";
+		case TOLIN_Token.NUMBER: 		return "NUMBER";
+		case TOLIN_Token.IDENTIFIER: 	return "IDENTIFIER";
+		case TOLIN_Token.STRING: 		return "STRING";
+		case TOLIN_Token.OPEN_PAR:		return "OPEN_PAR";
+		case TOLIN_Token.CLOSE_PAR: 	return "CLOSE_PAR";
+		case TOLIN_Token.ASSIGN: 		return "ASSIGN";
+		case TOLIN_Token.LE: 			return "LE";
+		case TOLIN_Token.LT: 			return "LT";
+		case TOLIN_Token.GE: 			return "GE";
+		case TOLIN_Token.GT: 			return "GT";
+		case TOLIN_Token.PLUS: 			return "PLUS";
+		case TOLIN_Token.MINUS: 		return "MINUS";
+		case TOLIN_Token.DIV: 			return "DIV";
+		case TOLIN_Token.MUL: 			return "MUL";
+		case TOLIN_Token.AND: 			return "AND";
+		case TOLIN_Token.NOT: 			return "NOT";
+		case TOLIN_Token.OR: 			return "OR";
+		case TOLIN_Token.DOT: 			return "DOT";
+		case TOLIN_Token.COMMA: 		return "COMMA";
+		case TOLIN_Token.LABEL: 		return "LABEL";
 	}
 }
 
@@ -117,7 +118,7 @@ function T_OP(type, value=undefined) {
 }
 
 function OP_PUSH(value) {
-	return T_OP(eOperation.PUSH, value);
+	return T_OP(TOLIN_Operation.PUSH, value);
 }
 
 function tolin_state() {
@@ -222,7 +223,7 @@ function tolin_tokenizer(state) {
 			}
 
 			var word = string_copy(code, start, i - start);
-			array_push(tokens, T_TOKEN(eToken.IDENTIFIER, line, word));
+			array_push(tokens, T_TOKEN(TOLIN_Token.IDENTIFIER, line, word));
 			continue;
 		}
 
@@ -232,19 +233,16 @@ function tolin_tokenizer(state) {
 
 			while (i <= len) {
 				char = string_char_at(code, i);
-
 				if (char == "\"") {
 					i++;
 					break;
 				}
-
 				value += char;
 				i++;
-
 				tolin_assert((i <= len), $"Unterminated string at line {line}.");
 			}
 
-			array_push(tokens, T_TOKEN(eToken.STRING, line, value));
+			array_push(tokens, T_TOKEN(TOLIN_Token.STRING, line, value));
 			continue;
 		}
 
@@ -269,20 +267,20 @@ function tolin_tokenizer(state) {
 			}
 
 			var n = string_copy(code, start, i - start);
-			array_push(tokens, T_TOKEN(eToken.NUMBER, line, real(n)));
+			array_push(tokens, T_TOKEN(TOLIN_Token.NUMBER, line, real(n)));
 			continue;
 		}
 
 
 		if (char == "(") {
 			i++;
-			array_push(tokens, T_TOKEN(eToken.OPEN_PAR, line));
+			array_push(tokens, T_TOKEN(TOLIN_Token.OPEN_PAR, line));
 			continue;
 		}
 
 		if (char == ")") {
 			i++;
-			array_push(tokens, T_TOKEN(eToken.CLOSE_PAR, line));
+			array_push(tokens, T_TOKEN(TOLIN_Token.CLOSE_PAR, line));
 			continue;
 		}
 
@@ -290,36 +288,36 @@ function tolin_tokenizer(state) {
 			var start = i;
 			i++;
 
-			array_push(tokens, T_TOKEN(eToken.DIV, line));
+			array_push(tokens, T_TOKEN(TOLIN_Token.DIV, line));
 			continue;
 		}
 
 		if (char == "+") {
 			i++;
-			array_push(tokens, T_TOKEN(eToken.PLUS, line));
+			array_push(tokens, T_TOKEN(TOLIN_Token.PLUS, line));
 			continue;
 		}
 
 		if (char == "-") {
 			i++;
-			array_push(tokens, T_TOKEN(eToken.MINUS, line));
+			array_push(tokens, T_TOKEN(TOLIN_Token.MINUS, line));
 			continue;
 		}
 		
 		if (char == "*") {
 			i++;
-			array_push(tokens, T_TOKEN(eToken.MUL, line));
+			array_push(tokens, T_TOKEN(TOLIN_Token.MUL, line));
 			continue;
 		}
 
 		if (char == "=") {
 			i++;
-			array_push(tokens, T_TOKEN(eToken.ASSIGN, line));
+			array_push(tokens, T_TOKEN(TOLIN_Token.ASSIGN, line));
 			continue;
 		}
 
 		if (char == "!") {
-			array_push(tokens, T_TOKEN(eToken.NOT, line));
+			array_push(tokens, T_TOKEN(TOLIN_Token.NOT, line));
 			i++;
 			continue;
 		}
@@ -328,7 +326,7 @@ function tolin_tokenizer(state) {
 			i++;
 
 			if (string_char_at(code, i) == "|") {
-				array_push(tokens, T_TOKEN(eToken.OR, line));
+				array_push(tokens, T_TOKEN(TOLIN_Token.OR, line));
 				i++;
 			}
 
@@ -339,7 +337,7 @@ function tolin_tokenizer(state) {
 			i++;
 
 			if (string_char_at(code, i) == "&") {
-				array_push(tokens, T_TOKEN(eToken.AND, line));
+				array_push(tokens, T_TOKEN(TOLIN_Token.AND, line));
 				i++;
 			}
 
@@ -350,10 +348,10 @@ function tolin_tokenizer(state) {
 			i++;
 
 			if (string_char_at(code, i) == "=") {
-				array_push(tokens, T_TOKEN(eToken.GE, line));
+				array_push(tokens, T_TOKEN(TOLIN_Token.GE, line));
 				i++;
 			} else {
-				array_push(tokens, T_TOKEN(eToken.GT, line));
+				array_push(tokens, T_TOKEN(TOLIN_Token.GT, line));
 			}
 
 			continue;
@@ -363,17 +361,32 @@ function tolin_tokenizer(state) {
 			i++;
 
 			if (string_char_at(code, i) == "=") {
-				array_push(tokens, T_TOKEN(eToken.LE, line));
+				array_push(tokens, T_TOKEN(TOLIN_Token.LE, line));
 				i++;
 			} else {
-				array_push(tokens, T_TOKEN(eToken.LT, line));
+				array_push(tokens, T_TOKEN(TOLIN_Token.LT, line));
 			}
 
 			continue;
 		}
 
-		if (char == ".") { i++; array_push(tokens, T_TOKEN(eToken.DOT, line)); continue; }
-		if (char == ",") { i++; array_push(tokens, T_TOKEN(eToken.COMMA, line)); continue; }
+		//if (char == "$") {
+		//	i++;
+		//	char = string_char_at(code, i);
+		//	var value = "";
+
+		//	while (char != "$") {
+		//		char = string_char_at(code, i);
+		//		value += char;
+
+		//		i ++;
+		//	}
+
+		//	array_push(tokens, T_TOKEN(TOLIN_Token.LABEL, value));
+		//}
+
+		if (char == ".") { i++; array_push(tokens, T_TOKEN(TOLIN_Token.DOT, line)); continue; }
+		if (char == ",") { i++; array_push(tokens, T_TOKEN(TOLIN_Token.COMMA, line)); continue; }
 
 		i++;
 	}
@@ -386,30 +399,30 @@ function tolin_tokenizer(state) {
 // precedence: higher binds tighter. 0 = not an infix operator
 function tolin_infix_power(type) {
 	switch (type) {
-		case eToken.OR:    return 2;
-		case eToken.AND:   return 3;
+		case TOLIN_Token.OR:    return 2;
+		case TOLIN_Token.AND:   return 3;
 
-		case eToken.LT: case eToken.LE:
-		case eToken.GT: case eToken.GE: return 4;
+		case TOLIN_Token.LT: case TOLIN_Token.LE:
+		case TOLIN_Token.GT: case TOLIN_Token.GE: return 4;
 
-		case eToken.PLUS: case eToken.MINUS: return 5;
-		case eToken.MUL:  case eToken.DIV:   return 6;
+		case TOLIN_Token.PLUS: case TOLIN_Token.MINUS: return 5;
+		case TOLIN_Token.MUL:  case TOLIN_Token.DIV:   return 6;
 	}
 	return 0;
 }
 
 function tolin_binary_op(type) {
 	switch (type) {
-		case eToken.PLUS:  return eOperation.ADD;
-		case eToken.MINUS: return eOperation.SUB;
-		case eToken.MUL:   return eOperation.MUL;
-		case eToken.DIV:   return eOperation.DIV;
-		case eToken.LT:    return eOperation.LT;
-		case eToken.LE:    return eOperation.LE;
-		case eToken.GT:    return eOperation.GT;
-		case eToken.GE:    return eOperation.GE;
-		case eToken.AND:   return eOperation.AND;
-		case eToken.OR:    return eOperation.OR;
+		case TOLIN_Token.PLUS:  return TOLIN_Operation.ADD;
+		case TOLIN_Token.MINUS: return TOLIN_Operation.SUB;
+		case TOLIN_Token.MUL:   return TOLIN_Operation.MUL;
+		case TOLIN_Token.DIV:   return TOLIN_Operation.DIV;
+		case TOLIN_Token.LT:    return TOLIN_Operation.LT;
+		case TOLIN_Token.LE:    return TOLIN_Operation.LE;
+		case TOLIN_Token.GT:    return TOLIN_Operation.GT;
+		case TOLIN_Token.GE:    return TOLIN_Operation.GE;
+		case TOLIN_Token.AND:   return TOLIN_Operation.AND;
+		case TOLIN_Token.OR:    return TOLIN_Operation.OR;
 	}
 }
 
@@ -494,7 +507,7 @@ function tolin_parse_args(state) {
 	var argc = 0;
 	var p = tolin_peek(state);
 
-	if (p != undefined && p.type == eToken.CLOSE_PAR) {
+	if (p != undefined && p.type == TOLIN_Token.CLOSE_PAR) {
 		state.pos++;
 		return 0;
 	}
@@ -503,8 +516,8 @@ function tolin_parse_args(state) {
 		tolin_parse_expr(state, 0);
 		argc++;
 		var t = tolin_next(state);
-		if (t.type == eToken.CLOSE_PAR) break;
-		tolin_assert(t.type == eToken.COMMA, $"Expected ',' or ')' at line {t.line}.");
+		if (t.type == TOLIN_Token.CLOSE_PAR) break;
+		tolin_assert(t.type == TOLIN_Token.COMMA, $"Expected ',' or ')' at line {t.line}.");
 	}
 	return argc;
 }
@@ -514,29 +527,29 @@ function tolin_parse_expr(state, min_power) {
 
 	// ---- prefix part ----
 	switch (t.type) {
-		case eToken.NUMBER:
-		case eToken.STRING:
+		case TOLIN_Token.NUMBER:
+		case TOLIN_Token.STRING:
 			tolin_emit(state, OP_PUSH(t.value));
 			break;
 
-		case eToken.IDENTIFIER:
+		case TOLIN_Token.IDENTIFIER:
 			tolin_parse_identifier(state, t);
 			break;
 
-		case eToken.OPEN_PAR:
+		case TOLIN_Token.OPEN_PAR:
 			tolin_parse_expr(state, 0);
 			var close = tolin_next(state);
-			tolin_assert(close.type == eToken.CLOSE_PAR, $"Expected ')' at line {close.line}.");
+			tolin_assert(close.type == TOLIN_Token.CLOSE_PAR, $"Expected ')' at line {close.line}.");
 			break;
 
-		case eToken.MINUS:
+		case TOLIN_Token.MINUS:
 			tolin_parse_expr(state, 7);                        // unary binds tighter than any binary op
-			tolin_emit(state, T_OP(eOperation.NEG));
+			tolin_emit(state, T_OP(TOLIN_Operation.NEG));
 			break;
 
-		case eToken.NOT:
+		case TOLIN_Token.NOT:
 			tolin_parse_expr(state, 7);
-			tolin_emit(state, T_OP(eOperation.NOT));
+			tolin_emit(state, T_OP(TOLIN_Operation.NOT));
 			break;
 
 		default:
@@ -546,31 +559,31 @@ function tolin_parse_expr(state, min_power) {
 	// ---- postfix part: a.b.c, a.b.c = value ----
 	while (true) {
 		var p = tolin_peek(state);
-		if (p == undefined || p.type != eToken.DOT) break;
+		if (p == undefined || p.type != TOLIN_Token.DOT) break;
 		state.pos++;
 
 		var member = tolin_next(state);
-		tolin_assert(member.type == eToken.IDENTIFIER, $"Expected name after '.' at line {member.line}.");
+		tolin_assert(member.type == TOLIN_Token.IDENTIFIER, $"Expected name after '.' at line {member.line}.");
 
 		var after = tolin_peek(state);
 
 		// a.b(args)
-		if (after != undefined && after.type == eToken.OPEN_PAR) {
+		if (after != undefined && after.type == TOLIN_Token.OPEN_PAR) {
 			state.pos++;
-			var cop = T_OP(eOperation.CALL_MEMBER, member.value);
+			var cop = T_OP(TOLIN_Operation.CALL_MEMBER, member.value);
 			cop.argc = tolin_parse_args(state);
 			tolin_emit(state, cop);
 			continue;   // allows chaining: a.b().c
 		}
 
-		if (after != undefined && after.type == eToken.ASSIGN) {
+		if (after != undefined && after.type == TOLIN_Token.ASSIGN) {
 			state.pos++;
 			tolin_parse_expr(state, 0);
-			tolin_emit(state, T_OP(eOperation.SET_MEMBER, member.value));
+			tolin_emit(state, T_OP(TOLIN_Operation.SET_MEMBER, member.value));
 			break;   // assignment ends the chain
 		}
 
-		tolin_emit(state, T_OP(eOperation.GET_MEMBER, member.value));
+		tolin_emit(state, T_OP(TOLIN_Operation.GET_MEMBER, member.value));
 	}
 
 	// ---- infix part ----
@@ -590,38 +603,38 @@ function tolin_parse_expr(state, min_power) {
 function tolin_parse_identifier(state, tok) {
 	var nxt = tolin_peek(state);
 
-	if (tok.value == "goto" && nxt != undefined && nxt.type == eToken.NUMBER) {
-		state.pos++;
-		var jump = T_OP(eOperation.JUMP, nxt.value);
-		tolin_emit(state, jump);
-		return;
-	}
+	//if (tok.value == "goto" && nxt != undefined && nxt.type == TOLIN_Token.NUMBER) {
+	//	state.pos++;
+	//	var jump = T_OP(TOLIN_Operation.JUMP, nxt.value);
+	//	tolin_emit(state, jump);
+	//	return;
+	//}
 
 	// assignment: x = ...
-	if (nxt != undefined && nxt.type == eToken.ASSIGN) {
+	if (nxt != undefined && nxt.type == TOLIN_Token.ASSIGN) {
 		state.pos++;
 		tolin_parse_expr(state, 0);
-		tolin_emit(state, T_OP(eOperation.STORE, tok.value));
+		tolin_emit(state, T_OP(TOLIN_Operation.STORE, tok.value));
 		return;
 	}
 
 	// call: name(a, b, c)
-	if (nxt != undefined && nxt.type == eToken.OPEN_PAR) {
+	if (nxt != undefined && nxt.type == TOLIN_Token.OPEN_PAR) {
 		state.pos++;
-		var op = T_OP(eOperation.CALL, tok.value);
+		var op = T_OP(TOLIN_Operation.CALL, tok.value);
 		op.argc = tolin_parse_args(state);
 		tolin_emit(state, op);
 		return;
 	}
 	
-	tolin_emit(state, T_OP(eOperation.LOAD, tok.value));
+	tolin_emit(state, T_OP(TOLIN_Operation.LOAD, tok.value));
 }
 
 function tolin_parser(state) {
 	state.pos = 0;
 	while (state.pos < array_length(state.tokens)) {
 		tolin_parse_expr(state, 0);
-		tolin_emit(state, T_OP(eOperation.POP));
+		tolin_emit(state, T_OP(TOLIN_Operation.POP));
 	}
 }
 
@@ -650,22 +663,21 @@ function tolin_run(state, verbose=false) {
 		var op = program[i];
 
 		switch (op.type) {
-			case eOperation.PUSH: array_push(stack, op.value); break;
-			case eOperation.POP:  array_pop(stack); break;
+			case TOLIN_Operation.PUSH: array_push(stack, op.value); break;
+			case TOLIN_Operation.POP:  array_pop(stack); break;
 
-			case eOperation.JUMP:
-				i = op.value;
+			case TOLIN_Operation.JUMP:
 				break;
 
-			case eOperation.LOAD:
+			case TOLIN_Operation.LOAD:
 				array_push(stack, tolin_resolve(state, op.value));
 				break;
 
-			case eOperation.GET_MEMBER:
+			case TOLIN_Operation.GET_MEMBER:
 				array_push(stack, tolin_get_member(array_pop(stack), op.value));
 				break;
 
-			case eOperation.SET_MEMBER: {
+			case TOLIN_Operation.SET_MEMBER: {
 				var value = array_pop(stack);
 				var target = array_pop(stack);
 				tolin_set_member(target, op.value, value);
@@ -673,7 +685,7 @@ function tolin_run(state, verbose=false) {
 				break;
 			}
 
-			case eOperation.CALL_MEMBER: {
+			case TOLIN_Operation.CALL_MEMBER: {
 				var args = array_create(op.argc);
 				for (var j = op.argc - 1; j >= 0; j--) args[j] = array_pop(stack);
 				var target = array_pop(stack);
@@ -681,29 +693,29 @@ function tolin_run(state, verbose=false) {
 				break;
 			}
 
-			case eOperation.CALL: {
+			case TOLIN_Operation.CALL: {
 				var args = array_create(op.argc);
 				for (var j = op.argc - 1; j >= 0; j--) args[j] = array_pop(stack);
 				array_push(stack, tolin_call(state, op.value, args));
 				break;
 			}
 
-			case eOperation.STORE:
+			case TOLIN_Operation.STORE:
 				state.env[$ op.value] = stack[array_length(stack) - 1];  // peek, leave value
 				break;
 
-			case eOperation.ADD: tolin_binary(stack, function(a, b) { return a + b; }); break;
-			case eOperation.SUB: tolin_binary(stack, function(a, b) { return a - b; }); break;
-			case eOperation.MUL: tolin_binary(stack, function(a, b) { return a * b; }); break;
-			case eOperation.DIV: tolin_binary(stack, function(a, b) { return a / b; }); break;
-			case eOperation.LT:  tolin_binary(stack, function(a, b) { return a <  b; }); break;
-			case eOperation.LE:  tolin_binary(stack, function(a, b) { return a <= b; }); break;
-			case eOperation.GT:  tolin_binary(stack, function(a, b) { return a >  b; }); break;
-			case eOperation.GE:  tolin_binary(stack, function(a, b) { return a >= b; }); break;
-			case eOperation.AND: tolin_binary(stack, function(a, b) { return a && b; }); break;
-			case eOperation.OR:  tolin_binary(stack, function(a, b) { return a || b; }); break;
-			case eOperation.NEG: array_push(stack, -array_pop(stack)); break;
-			case eOperation.NOT: array_push(stack, !array_pop(stack)); break;
+			case TOLIN_Operation.ADD: tolin_binary(stack, function(a, b) { return a + b; }); break;
+			case TOLIN_Operation.SUB: tolin_binary(stack, function(a, b) { return a - b; }); break;
+			case TOLIN_Operation.MUL: tolin_binary(stack, function(a, b) { return a * b; }); break;
+			case TOLIN_Operation.DIV: tolin_binary(stack, function(a, b) { return a / b; }); break;
+			case TOLIN_Operation.LT:  tolin_binary(stack, function(a, b) { return a <  b; }); break;
+			case TOLIN_Operation.LE:  tolin_binary(stack, function(a, b) { return a <= b; }); break;
+			case TOLIN_Operation.GT:  tolin_binary(stack, function(a, b) { return a >  b; }); break;
+			case TOLIN_Operation.GE:  tolin_binary(stack, function(a, b) { return a >= b; }); break;
+			case TOLIN_Operation.AND: tolin_binary(stack, function(a, b) { return a && b; }); break;
+			case TOLIN_Operation.OR:  tolin_binary(stack, function(a, b) { return a || b; }); break;
+			case TOLIN_Operation.NEG: array_push(stack, -array_pop(stack)); break;
+			case TOLIN_Operation.NOT: array_push(stack, !array_pop(stack)); break;
 		}
 	}
 }

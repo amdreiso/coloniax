@@ -17,6 +17,15 @@ function input_mapping(){
 			left	: (keyboard_check(ord("A"))),
 			down	: (keyboard_check(ord("S"))),
 			right	: (keyboard_check(ord("D"))),
+			
+			upReleased		: (keyboard_check_released(ord("W"))),
+			leftReleased	: (keyboard_check_released(ord("A"))),
+			downReleased	: (keyboard_check_released(ord("S"))),
+			rightReleased	: (keyboard_check_released(ord("D"))),
+
+			ctrl : (keyboard_check(vk_control)),
+			shift : (keyboard_check(vk_shift)),
+			alt : (keyboard_check(vk_alt)),
 		}
 	}
 	
@@ -44,9 +53,11 @@ function input_mapping(){
 	}
 	
 	Input.Bind.Run = function() {
-		var ctrl	= keyboard_check(vk_control);
-		var shift	= keyboard_check(vk_shift);
-		var alt		= keyboard_check(vk_alt);
+		Input.map = Input.GetMap();
+
+		var ctrl	= Input.map.ctrl;
+		var shift	= Input.map.shift;
+		var alt		= Input.map.alt;
 		
 		if (keyboard_check_pressed(vk_anykey)) {
 			var key = keyboard_lastkey;
@@ -109,4 +120,13 @@ function input_mapping(){
 		instance_create_depth(0, 0, 0, Menu_Script);
 	});
 
+
+	Input.Bind.Set(ord("E"), {}, , function(){
+		if (instance_exists(Spaceship)) {
+			Spaceship.openMenu();
+		}
+		if (instance_exists(Player)) {
+			Player.openMenu();
+		}
+	});
 }

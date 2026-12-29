@@ -30,3 +30,4 @@ if (showSavingIcon) {
 ALIGN_BOTTOM_LEFT;
 draw_text(0, HEIGHT, currentBuild);
 ALIGN_MIDDLE_CENTER;
+

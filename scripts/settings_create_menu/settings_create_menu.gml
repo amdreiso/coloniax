@@ -25,7 +25,11 @@ function settings_create_menu(obj, x, y, separator=new v_Text(), style={}){
 		
 		var len = 20 - string_length(name);
 		var str = name + ":" + string_repeat(" ", len);
-		var btncomp = {padding: new Dim(5, 0), margin: new Dim(5, 0)};
+		var btncomp = {
+			padding: new Dim(5, 0),
+			margin: new Dim(5, 0),
+			buttonHoldable: true,
+		};
 		
 		panel.Push(new v_Text(str));
 		panel.Push(new v_Button("<", left, btncomp));

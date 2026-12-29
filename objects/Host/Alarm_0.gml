@@ -20,6 +20,5 @@ while (!is_undefined(k)) {
 }
 
 network_broadcast(b, -1);
-
 buffer_delete(b);
 

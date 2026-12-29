@@ -5,7 +5,7 @@ if (isPuppet) return;
 
 event_inherited();
 
-canMove = (!Debug.console && !CHAT.open);
+canMove = (!Debug.console && !CHAT.open && !Paused && !instance_exists(Menu_Script) && !instance_exists(Menu_Player));
 
 getInput();
 applyCollisions();

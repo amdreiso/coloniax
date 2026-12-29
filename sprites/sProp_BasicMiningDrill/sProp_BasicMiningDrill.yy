@@ -25,8 +25,8 @@
   "nineSlice":null,
   "origin":9,
   "parent":{
-    "name":"Props",
-    "path":"folders/spr/Props.yy",
+    "name":"Useful",
+    "path":"folders/spr/Props/Useful.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

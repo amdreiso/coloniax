@@ -166,7 +166,9 @@ function console_init()
 		static pastCommand = 0;
 	
 		if (keyboard_check_pressed(vk_enter)) {
+			input = string_replace_all(input, "\r", "");
 			input = string_replace_all(input, "\n", "");
+
 			CONSOLE.Run(input, true);
 			array_push(CONSOLE.commands, input);
 			keyboard_string = "";

@@ -10,3 +10,4 @@ audio_group_set_gain(audiogroup_music, Settings.audio.music * Settings.audio.vol
 if (layer_exists("flow")) layer_set_visible(layer_get_id("Glow"), Settings.graphics.lighting);
 
 debug_get_input();
+

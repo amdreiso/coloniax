@@ -28,6 +28,7 @@ function item_data(){
 		// Props
 		BASIC_SOLAR_PANEL,
 		BASIC_MINING_DRILL,
+		RESEARCH_FACILITY,
 		
 		// Spaceship Turrets
 		BASIC_TURRET,
@@ -48,15 +49,12 @@ function item_data(){
 
 	G ITEM; ITEM = new Registry();
 	
-	var defaultComponents = {
+	ITEM.SetDefaultComponents({
 		type: eItemType.BLANK,
 		icon: -1,
 		sprite: -1,
 		translationKey: "",
-	};
-	
-	ITEM.SetDefaultComponents(defaultComponents);
-	
+	});
 	ITEM.GetTypeComponents = function(type, components={}) {
 		var c = {};
 		
@@ -244,6 +242,11 @@ function item_data(){
 			[0, -2],
 		],
 	}));
+
+	ITEM.Register(eItemID.RESEARCH_FACILITY, ITEM.Prototype(eItemType.PROP, sItem_ResearchFacility, "item_research_facility", {
+		prop: Prop_ResearchFacility,
+		sprite: sProp_ResearchFacility,
+	}));
 	
 	#endregion
 	
@@ -268,8 +271,8 @@ function item_data(){
 	
 	ITEM.Register(eItemID.IMPROVED_GYRO, ITEM.Prototype(eItemType.SPACESHIP_MODULE_GYRO, -1, "item_improved_gyro", {
 		turnForce: 0.4,
-		maxTurnSpeed: 3.0,
-		minSpeed: 0.45,
+		maxTurnSpeed: 2.3,
+		minSpeed: 0.20,
 		independent: true,
 	}));
 	
@@ -301,3 +304,44 @@ function item_data(){
 	#endregion
 	
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

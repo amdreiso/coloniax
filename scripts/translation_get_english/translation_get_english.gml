@@ -47,5 +47,6 @@ item_improved_gyro = improved gyro
 item_basic_propeller = basic propeller
 item_improved_propeller = improved propeller
 item_basic_projectile = basic projectile
+player_menu = player menu
 ";
 }

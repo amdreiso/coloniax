@@ -27,7 +27,7 @@ function achievement_init(){
 		for (var i = 0; i < len; i++) {
 			var a = ACHIEVEMENT.data[$ type][i];
 			var result = a.condition();
-			if (result) {
+			if (result && !a.achieved) {
 				a.achieved = true;
 			}
 		}
@@ -35,6 +35,7 @@ function achievement_init(){
 	
 	ACHIEVEMENT.Register(
 		eAchievementType.ON_PLANET_LANDING,
+		
 		function(){
 			if (Player.planet == noone) return false;
 			if (Player.planet.type != ePlanetType.VOLCANIC) return false;

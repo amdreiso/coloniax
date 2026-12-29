@@ -48,7 +48,7 @@ function planet_init(){
 			case ePlanetType.EARTH: {
 				return {
 					resources: {
-						water: irandom_range(2, 10),
+						water: irandom_range(5, 10),
 						stone: 20,
 						tree: 20,
 						lava: 0,

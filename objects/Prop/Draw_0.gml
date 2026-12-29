@@ -7,3 +7,7 @@ tilt = lerp(tilt, 0, 0.1);
 
 draw_self();
 
+if (showMarker) {
+	drawMarker();
+}
+
